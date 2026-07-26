@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F01000012026000100000001 /* FollowMeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000001 /* FollowMeViewController.swift */; };
+		F01000012026000100000002 /* SurferLocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000002 /* SurferLocationProvider.swift */; };
+		F01000012026000100000003 /* FollowMeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000003 /* FollowMeController.swift */; };
+		F01000012026000100000004 /* CameraRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000004 /* CameraRecorder.swift */; };
 		2F0FC86C21EE058900D1C635 /* libDJIWidget.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2F0FC86B21EE058900D1C635 /* libDJIWidget.a */; };
 		2F0FC87921F06D9B00D1C635 /* DistortionResource.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 2F0FC87821F06D9B00D1C635 /* DistortionResource.bundle */; };
 		51AAFCD221FEB35900742997 /* DJIAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AAFCD121FEB35900742997 /* DJIAlert.swift */; };
@@ -20,6 +24,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		F01000002026000100000001 /* FollowMeViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FollowMeViewController.swift; sourceTree = "<group>"; };
+		F01000002026000100000002 /* SurferLocationProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SurferLocationProvider.swift; sourceTree = "<group>"; };
+		F01000002026000100000003 /* FollowMeController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FollowMeController.swift; sourceTree = "<group>"; };
+		F01000002026000100000004 /* CameraRecorder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CameraRecorder.swift; sourceTree = "<group>"; };
 		128ABACC526C7880A0AB3F06 /* Pods-DJISDKSwiftDemo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DJISDKSwiftDemo.release.xcconfig"; path = "Pods/Target Support Files/Pods-DJISDKSwiftDemo/Pods-DJISDKSwiftDemo.release.xcconfig"; sourceTree = "<group>"; };
 		2F0FC86A21EDFFEE00D1C635 /* DJIWidget-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "DJIWidget-Bridging-Header.h"; sourceTree = "<group>"; };
 		2F0FC86B21EE058900D1C635 /* libDJIWidget.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; path = libDJIWidget.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -86,6 +94,7 @@
 				A47868C9209AC6DA00DBC666 /* Main.storyboard */,
 				A47868C5209AC6DA00DBC666 /* AppDelegate.swift */,
 				A47868D4209AC6DA00DBC666 /* StartupViewController.swift */,
+				F01000002026000100000001 /* FollowMeViewController.swift */,
 				2F0FC86A21EDFFEE00D1C635 /* DJIWidget-Bridging-Header.h */,
 				A47868CC209AC6DA00DBC666 /* Info.plist */,
 				A47868D2209AC6DA00DBC666 /* Services */,
@@ -98,6 +107,9 @@
 			isa = PBXGroup;
 			children = (
 				A47868D3209AC6DA00DBC666 /* ProductCommunicationManager.swift */,
+				F01000002026000100000002 /* SurferLocationProvider.swift */,
+				F01000002026000100000003 /* FollowMeController.swift */,
+				F01000002026000100000004 /* CameraRecorder.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -260,6 +272,10 @@
 				A47868E0209AC6DA00DBC666 /* ProductCommunicationManager.swift in Sources */,
 				A47868D7209AC6DA00DBC666 /* AppDelegate.swift in Sources */,
 				A47868E1209AC6DA00DBC666 /* StartupViewController.swift in Sources */,
+				F01000012026000100000001 /* FollowMeViewController.swift in Sources */,
+				F01000012026000100000002 /* SurferLocationProvider.swift in Sources */,
+				F01000012026000100000003 /* FollowMeController.swift in Sources */,
+				F01000012026000100000004 /* CameraRecorder.swift in Sources */,
 				51AAFCD221FEB35900742997 /* DJIAlert.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -328,7 +344,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -375,7 +391,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
@@ -401,7 +417,7 @@
 				);
 				HEADER_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/DJISDKSwiftDemo/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = net.kellertechnologies.exampledemoDJI;
@@ -427,7 +443,7 @@
 				);
 				HEADER_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/DJISDKSwiftDemo/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = net.kellertechnologies.exampledemoDJI;

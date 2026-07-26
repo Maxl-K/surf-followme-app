@@ -94,6 +94,9 @@
                                         <exclude reference="yEO-0A-Th9"/>
                                     </mask>
                                 </variation>
+                                <connections>
+                                    <segue destination="F0M-e1-Ctl" kind="show" id="H3k-cK-0zN"/>
+                                </connections>
                             </button>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Model: Not Available" textAlignment="center" lineBreakMode="wordWrap" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="bvn-Jl-PRU">
                                 <rect key="frame" x="54" y="87" width="560" height="21"/>
@@ -268,6 +271,21 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="LtE-6p-bM3" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="1920" y="612"/>
+        </scene>
+        <!--Follow Me View Controller-->
+        <scene sceneID="F0M-sc-ene">
+            <objects>
+                <viewController id="F0M-e1-Ctl" customClass="FollowMeViewController" customModule="DJISDKSwiftDemo" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="F0M-e1-Viw">
+                        <rect key="frame" x="0.0" y="0.0" width="667" height="343"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="F0M-e1-Nav"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="F0M-e1-Fsr" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2650" y="612"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="Tlr-TF-hGt">
