@@ -99,6 +99,15 @@ class FollowMeViewController: UIViewController {
     }
 
     @objc private func startFollowTapped() {
+        // Preflight: DJI rejects Follow Me unless the aircraft is already
+        // airborne above ~10 m. Fail fast with a clear message instead of
+        // a cryptic mission error.
+        if let issue = FollowMeController.preflightIssue() {
+            DebugLog.log("Preflight: \(issue)")
+            showAlert(issue)
+            return
+        }
+
         // Stop any provider left over from a previous run — its timer would
         // otherwise keep it alive and emitting forever.
         surferProvider?.stop()
@@ -339,7 +348,10 @@ extension FollowMeViewController: SurferLocationProviderDelegate {
             return
         }
 
-        if let error = followMe.updateTarget(coordinate) {
+        // Heartbeat: only meaningful while the mission is executing.
+        // (Between start(at:) and the executing state, updates would just
+        // fail with "Command cannot be executed".)
+        if followMe.isExecuting, let error = followMe.updateTarget(coordinate) {
             DebugLog.log("updateFollowMeCoordinate error: \(error.localizedDescription)")
         }
     }

@@ -64,6 +64,29 @@ final class FollowMeController {
         return operatorRef?.currentState == .executing
     }
 
+    /// Minimum altitude (meters above takeoff point) DJI requires before a
+    /// Follow Me mission may start.
+    static let minimumStartAltitude: Double = 10
+
+    /// Checks whether the aircraft is in a state where a Follow Me mission
+    /// can start. Returns a human-readable problem, or nil if all good.
+    static func preflightIssue() -> String? {
+        guard let keyManager = DJISDKManager.keyManager() else {
+            return "SDK not ready"
+        }
+        guard let flyingKey = DJIFlightControllerKey(param: DJIFlightControllerParamIsFlying),
+              keyManager.getValueFor(flyingKey)?.boolValue == true else {
+            return "Aircraft is not flying — take off first"
+        }
+        if let altKey = DJIFlightControllerKey(param: DJIFlightControllerParamAltitudeInMeters),
+           let altitude = keyManager.getValueFor(altKey)?.value as? NSNumber,
+           altitude.doubleValue < minimumStartAltitude {
+            return String(format: "Altitude %.1fm — climb above %.0fm before starting Follow",
+                          altitude.doubleValue, minimumStartAltitude)
+        }
+        return nil
+    }
+
     // MARK: - State listening
 
     private var isListening = false
