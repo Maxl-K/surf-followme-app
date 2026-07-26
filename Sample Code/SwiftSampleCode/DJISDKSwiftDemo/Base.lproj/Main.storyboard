@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="14460.31" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="3Wf-wJ-3VA">
-    <device id="retina4_7" orientation="landscape">
-        <adaptation id="fullscreen"/>
-    </device>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24128" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="3Wf-wJ-3VA">
+    <device id="retina6_3" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="14460.20"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24063"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
@@ -18,11 +16,11 @@
                         <viewControllerLayoutGuide type="bottom" id="vZH-HF-j3L"/>
                     </layoutGuides>
                     <view key="view" contentMode="scaleToFill" id="13d-yb-Ou6">
-                        <rect key="frame" x="0.0" y="0.0" width="667" height="343"/>
+                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Status: Trying to connect..." textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="UAw-ns-Vhl">
-                                <rect key="frame" x="259" y="23" width="151" height="16"/>
+                                <rect key="frame" x="126.00000000000001" y="145" width="150.33333333333337" height="15.666666666666657"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="151" id="Fb3-hG-UVE"/>
                                     <constraint firstAttribute="height" constant="16" id="a40-SE-ICu"/>
@@ -46,7 +44,7 @@
                                 </variation>
                             </label>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="SDK Version: 4.0" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="evr-TR-zVg">
-                                <rect key="frame" x="260" y="302" width="149" height="16"/>
+                                <rect key="frame" x="150.33333333333334" y="770" width="101.66666666666666" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="16" id="LdB-CI-IVn"/>
                                     <constraint firstAttribute="width" constant="149" id="WjU-Ms-Ypt"/>
@@ -56,19 +54,19 @@
                                 <nil key="highlightedColor"/>
                                 <variation key="default">
                                     <mask key="constraints">
-                                        <exclude reference="LdB-CI-IVn"/>
                                         <exclude reference="WjU-Ms-Ypt"/>
+                                        <exclude reference="LdB-CI-IVn"/>
                                     </mask>
                                 </variation>
                                 <variation key="heightClass=compact">
                                     <mask key="constraints">
-                                        <include reference="LdB-CI-IVn"/>
                                         <include reference="WjU-Ms-Ypt"/>
+                                        <include reference="LdB-CI-IVn"/>
                                     </mask>
                                 </variation>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ZWh-8t-5th">
-                                <rect key="frame" x="209" y="172" width="250" height="52"/>
+                                <rect key="frame" x="76" y="444.66666666666669" width="250" height="52"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="250" id="c6N-wA-eg3"/>
                                     <constraint firstAttribute="width" constant="250" id="nhv-n1-pIZ"/>
@@ -99,7 +97,7 @@
                                 </connections>
                             </button>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Model: Not Available" textAlignment="center" lineBreakMode="wordWrap" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="bvn-Jl-PRU">
-                                <rect key="frame" x="54" y="87" width="560" height="21"/>
+                                <rect key="frame" x="-79" y="309.66666666666669" width="560" height="21"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="21" id="Ljj-zJ-tQP"/>
                                     <constraint firstAttribute="height" constant="21" id="XEL-WX-fs8"/>
@@ -111,31 +109,21 @@
                                 <nil key="highlightedColor"/>
                                 <variation key="default">
                                     <mask key="constraints">
-                                        <exclude reference="Ljj-zJ-tQP"/>
                                         <exclude reference="yDt-eT-o0W"/>
+                                        <exclude reference="Ljj-zJ-tQP"/>
                                     </mask>
                                 </variation>
                                 <variation key="heightClass=compact">
                                     <mask key="constraints">
-                                        <include reference="Ljj-zJ-tQP"/>
-                                        <exclude reference="XEL-WX-fs8"/>
                                         <exclude reference="x8e-7F-gUE"/>
                                         <include reference="yDt-eT-o0W"/>
+                                        <include reference="Ljj-zJ-tQP"/>
+                                        <exclude reference="XEL-WX-fs8"/>
                                     </mask>
                                 </variation>
                             </label>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Bridge Mode" textAlignment="center" lineBreakMode="wordWrap" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="quM-Rr-hDz">
-                                <rect key="frame" x="198" y="44" width="271" height="21"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" constant="21" id="J6Z-om-Qp3"/>
-                                    <constraint firstAttribute="width" constant="271" id="Tan-iP-Y3J"/>
-                                </constraints>
-                                <fontDescription key="fontDescription" name="HelveticaNeue-Light" family="Helvetica Neue" pointSize="17"/>
-                                <color key="textColor" red="0.0" green="0.0" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                <nil key="highlightedColor"/>
-                            </label>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Firmware Package Version: Not Available" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="asu-Ex-m99">
-                                <rect key="frame" x="54" y="123" width="560" height="21"/>
+                                <rect key="frame" x="-78" y="338.66666666666669" width="560" height="21"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="21" id="304-Sd-VgO"/>
                                     <constraint firstAttribute="height" constant="21" id="52I-Nv-axy"/>
@@ -147,16 +135,38 @@
                                 <nil key="highlightedColor"/>
                                 <variation key="default">
                                     <mask key="constraints">
-                                        <exclude reference="304-Sd-VgO"/>
                                         <exclude reference="ucl-SB-W0i"/>
+                                        <exclude reference="304-Sd-VgO"/>
                                     </mask>
                                 </variation>
                                 <variation key="heightClass=compact">
                                     <mask key="constraints">
-                                        <include reference="304-Sd-VgO"/>
-                                        <exclude reference="52I-Nv-axy"/>
                                         <exclude reference="TrA-a7-Yey"/>
                                         <include reference="ucl-SB-W0i"/>
+                                        <include reference="304-Sd-VgO"/>
+                                        <exclude reference="52I-Nv-axy"/>
+                                    </mask>
+                                </variation>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Stoke Version: 1" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="j4J-q1-lS0">
+                                <rect key="frame" x="153" y="746" width="97" height="16"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="16" id="A6U-67-bj3"/>
+                                    <constraint firstAttribute="width" constant="149" id="KpP-TR-NoX"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="italicSystem" pointSize="13"/>
+                                <color key="textColor" red="0.5" green="0.5" blue="0.5" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                                <variation key="default">
+                                    <mask key="constraints">
+                                        <exclude reference="KpP-TR-NoX"/>
+                                        <exclude reference="A6U-67-bj3"/>
+                                    </mask>
+                                </variation>
+                                <variation key="heightClass=compact">
+                                    <mask key="constraints">
+                                        <include reference="KpP-TR-NoX"/>
+                                        <include reference="A6U-67-bj3"/>
                                     </mask>
                                 </variation>
                             </label>
@@ -164,8 +174,9 @@
                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="UAw-ns-Vhl" firstAttribute="top" secondItem="AIH-un-b7E" secondAttribute="bottom" priority="700" constant="21" id="3Lp-u3-5bQ"/>
+                            <constraint firstItem="j4J-q1-lS0" firstAttribute="centerX" secondItem="13d-yb-Ou6" secondAttribute="centerX" id="stK-cX-j4J"/>
+                            <constraint firstItem="evr-TR-zVg" firstAttribute="top" secondItem="j4J-q1-lS0" secondAttribute="bottom" constant="4" id="stK-tp-j4J"/>
                             <constraint firstItem="evr-TR-zVg" firstAttribute="centerX" secondItem="13d-yb-Ou6" secondAttribute="centerX" id="74Y-oW-tEk"/>
-                            <constraint firstItem="quM-Rr-hDz" firstAttribute="centerX" secondItem="13d-yb-Ou6" secondAttribute="centerX" id="9ST-Em-L6Q"/>
                             <constraint firstItem="evr-TR-zVg" firstAttribute="centerX" secondItem="13d-yb-Ou6" secondAttribute="centerX" id="GUT-FQ-PdE">
                                 <variation key="heightClass=compact" constant="1"/>
                             </constraint>
@@ -179,7 +190,7 @@
                                 <variation key="heightClass=compact" constant="0.5"/>
                             </constraint>
                             <constraint firstItem="ZWh-8t-5th" firstAttribute="centerX" secondItem="13d-yb-Ou6" secondAttribute="centerX" id="Qvx-yB-xPX"/>
-                            <constraint firstItem="bvn-Jl-PRU" firstAttribute="top" secondItem="quM-Rr-hDz" secondAttribute="bottom" constant="22" id="WuY-h1-hwk"/>
+                            <constraint firstItem="bvn-Jl-PRU" firstAttribute="top" secondItem="UAw-ns-Vhl" secondAttribute="bottom" constant="30" id="WuY-h1-hwk"/>
                             <constraint firstItem="asu-Ex-m99" firstAttribute="top" secondItem="bvn-Jl-PRU" secondAttribute="bottom" constant="8" id="WzN-55-Wxv">
                                 <variation key="heightClass=compact" constant="32"/>
                                 <variation key="heightClass=compact-widthClass=regular" constant="7"/>
@@ -217,12 +228,12 @@
                         </constraints>
                         <variation key="default">
                             <mask key="constraints">
-                                <exclude reference="msx-SD-xuA"/>
                                 <exclude reference="pxt-sB-81W"/>
-                                <exclude reference="MSG-Dh-RFE"/>
+                                <exclude reference="msx-SD-xuA"/>
                                 <exclude reference="MSe-OZ-oRK"/>
-                                <exclude reference="JgX-kP-hhW"/>
+                                <exclude reference="MSG-Dh-RFE"/>
                                 <exclude reference="bHZ-u7-P53"/>
+                                <exclude reference="JgX-kP-hhW"/>
                                 <exclude reference="tfv-0m-Y9V"/>
                                 <exclude reference="vEk-bx-HgH"/>
                                 <exclude reference="GUT-FQ-PdE"/>
@@ -232,35 +243,29 @@
                         <variation key="heightClass=compact">
                             <mask key="constraints">
                                 <exclude reference="j1p-FV-ae2"/>
-                                <include reference="msx-SD-xuA"/>
                                 <include reference="pxt-sB-81W"/>
-                                <include reference="MSG-Dh-RFE"/>
+                                <include reference="msx-SD-xuA"/>
                                 <include reference="MSe-OZ-oRK"/>
-                                <exclude reference="WzN-55-Wxv"/>
+                                <include reference="MSG-Dh-RFE"/>
                                 <exclude reference="m6l-ns-E15"/>
-                                <include reference="JgX-kP-hhW"/>
+                                <exclude reference="WzN-55-Wxv"/>
                                 <include reference="bHZ-u7-P53"/>
                                 <exclude reference="e3F-Qf-PFt"/>
+                                <include reference="JgX-kP-hhW"/>
                                 <exclude reference="Qvx-yB-xPX"/>
-                                <exclude reference="YBP-Cc-79l"/>
-                                <exclude reference="fyU-cx-3Wm"/>
                                 <include reference="tfv-0m-Y9V"/>
+                                <exclude reference="YBP-Cc-79l"/>
                                 <include reference="vEk-bx-HgH"/>
+                                <exclude reference="fyU-cx-3Wm"/>
                                 <exclude reference="74Y-oW-tEk"/>
                                 <include reference="GUT-FQ-PdE"/>
-                                <exclude reference="ipy-Xm-xYO"/>
                                 <include reference="xbk-tx-keT"/>
-                            </mask>
-                        </variation>
-                        <variation key="widthClass=compact">
-                            <mask key="subviews">
-                                <include reference="quM-Rr-hDz"/>
+                                <exclude reference="ipy-Xm-xYO"/>
                             </mask>
                         </variation>
                     </view>
                     <navigationItem key="navigationItem" id="e7D-6G-d50"/>
                     <connections>
-                        <outlet property="bridgeModeLabel" destination="quM-Rr-hDz" id="TSH-6i-Ve6"/>
                         <outlet property="openComponents" destination="ZWh-8t-5th" id="kM3-iQ-Ycz"/>
                         <outlet property="productConnectionStatus" destination="UAw-ns-Vhl" id="gJi-kW-47A"/>
                         <outlet property="productFirmwarePackageVersion" destination="asu-Ex-m99" id="0Jd-Dx-2D4"/>
@@ -276,8 +281,12 @@
         <scene sceneID="F0M-sc-ene">
             <objects>
                 <viewController id="F0M-e1-Ctl" customClass="FollowMeViewController" customModule="DJISDKSwiftDemo" customModuleProvider="target" sceneMemberID="viewController">
+                    <layoutGuides>
+                        <viewControllerLayoutGuide type="top" id="uVF-QI-RBh"/>
+                        <viewControllerLayoutGuide type="bottom" id="Sz9-H2-wkx"/>
+                    </layoutGuides>
                     <view key="view" contentMode="scaleToFill" id="F0M-e1-Viw">
-                        <rect key="frame" x="0.0" y="0.0" width="667" height="343"/>
+                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                     </view>
@@ -290,14 +299,17 @@
         <!--Navigation Controller-->
         <scene sceneID="Tlr-TF-hGt">
             <objects>
-                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="3Wf-wJ-3VA" sceneMemberID="viewController">
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" navigationBarHidden="YES" id="3Wf-wJ-3VA" sceneMemberID="viewController">
                     <toolbarItems/>
                     <simulatedNavigationBarMetrics key="simulatedTopBarMetrics" translucent="NO" prompted="NO"/>
+                    <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" translucent="NO" id="P7J-qf-q4w">
-                        <rect key="frame" x="0.0" y="0.0" width="667" height="32"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </navigationBar>
                     <nil name="viewControllers"/>
+                    <toolbar key="toolbar" opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="czG-xt-EKs">
+                        <autoresizingMask key="autoresizingMask"/>
+                    </toolbar>
                     <connections>
                         <segue destination="elD-ci-Ggq" kind="relationship" relationship="rootViewController" id="Qlr-Dy-zLp"/>
                     </connections>
@@ -308,6 +320,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="btn" width="16.5" height="34"/>
+        <image name="btn" width="16.333333969116211" height="34"/>
     </resources>
 </document>

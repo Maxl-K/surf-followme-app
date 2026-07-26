@@ -18,7 +18,6 @@ class StartupViewController: UIViewController {
     @IBOutlet weak var productFirmwarePackageVersion: UILabel!
     @IBOutlet weak var openComponents: UIButton!
     @IBOutlet weak var sdkVersionLabel: UILabel!
-    @IBOutlet weak var bridgeModeLabel: UILabel!
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -68,11 +67,6 @@ class StartupViewController: UIViewController {
         self.openComponents.isEnabled = false; //FIXME: set it back to false
         self.productModel.isHidden = true
         self.productFirmwarePackageVersion.isHidden = true
-        self.bridgeModeLabel.isHidden = !self.appDelegate.productCommunicationManager.enableBridgeMode
-        
-        if self.appDelegate.productCommunicationManager.enableBridgeMode {
-            self.bridgeModeLabel.text = "Bridge: \(self.appDelegate.productCommunicationManager.bridgeAppIP)"
-        }
     }
     
     func showAlert(_ msg: String?) {
