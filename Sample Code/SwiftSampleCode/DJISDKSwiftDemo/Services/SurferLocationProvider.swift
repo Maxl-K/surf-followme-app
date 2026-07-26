@@ -63,3 +63,89 @@ final class SimulatedSurferProvider: SurferLocationProvider {
         delegate?.surferLocationProvider(self, didUpdate: coordinate)
     }
 }
+/// Real provider: uses this device's own GPS (Core Location) as the follow
+/// target. For v1 field tests the shore phone is the "surfer"; walk around
+/// and the aircraft follows you.
+///
+/// Safety behavior:
+/// - Fixes worse than `maxHorizontalAccuracy` are discarded.
+/// - A 1 Hz heartbeat re-emits the last good fix so the mission heartbeat
+///   never starves while you stand still (Core Location only fires on
+///   movement).
+/// - If the last fix is older than `maxFixAge`, the heartbeat emits nothing;
+///   the mission then times out and the aircraft brakes to a hover instead
+///   of chasing stale data.
+final class DeviceLocationProvider: NSObject, SurferLocationProvider {
+
+    weak var delegate: SurferLocationProviderDelegate?
+
+    private let manager = CLLocationManager()
+    private var heartbeat: Timer?
+    private var lastFix: CLLocation?
+
+    private let maxHorizontalAccuracy: CLLocationAccuracy = 20   // meters
+    private let maxFixAge: TimeInterval = 5                      // seconds
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.activityType = .otherNavigation
+    }
+
+    func start() {
+        stop()
+        manager.requestWhenInUseAuthorization()
+        manager.startUpdatingLocation()
+        heartbeat = Timer.scheduledTimer(timeInterval: 1.0,
+                                         target: self,
+                                         selector: #selector(heartbeatTick),
+                                         userInfo: nil,
+                                         repeats: true)
+    }
+
+    func stop() {
+        manager.stopUpdatingLocation()
+        heartbeat?.invalidate()
+        heartbeat = nil
+        lastFix = nil
+    }
+
+    @objc private func heartbeatTick() {
+        guard let fix = lastFix, -fix.timestamp.timeIntervalSinceNow < maxFixAge else {
+            return // stale or no fix: stay silent, let the mission time out safely
+        }
+        delegate?.surferLocationProvider(self, didUpdate: fix.coordinate)
+    }
+}
+
+extension DeviceLocationProvider: CLLocationManagerDelegate {
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last,
+              location.horizontalAccuracy > 0,
+              location.horizontalAccuracy <= maxHorizontalAccuracy else {
+            return // reject invalid or low-quality fixes
+        }
+        lastFix = location
+        delegate?.surferLocationProvider(self, didUpdate: location.coordinate)
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        // This delegate method is only invoked on iOS 14+, but the compiler
+        // still needs the availability guard because our target is iOS 13.
+        guard #available(iOS 14.0, *) else { return }
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.startUpdatingLocation()
+        case .denied, .restricted:
+            NSLog("Location permission denied — device provider cannot deliver fixes")
+        default:
+            break // .notDetermined: waiting for the user's answer
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        NSLog("Core Location error: \(error.localizedDescription)")
+    }
+}

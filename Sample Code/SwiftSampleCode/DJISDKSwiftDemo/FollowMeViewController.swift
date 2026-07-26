@@ -23,8 +23,12 @@ class FollowMeViewController: UIViewController {
     private let recorder = CameraRecorder()
     private var surferProvider: SurferLocationProvider?
 
+    /// Set when Start Follow is tapped; the mission launches at the first
+    /// good GPS fix delivered by the provider (never at a guessed location).
+    private var pendingMissionStart = false
+
     /// Center for the simulated surfer & simulator home. Matches the DJI
-    /// sample simulator location (Shenzhen).
+    /// sample simulator location (Shenzhen). Only used in simulator mode.
     private let simulatedHome = CLLocationCoordinate2DMake(22.5300, 114.0000)
 
     private var lastSurferCoordinate: CLLocationCoordinate2D?
@@ -81,21 +85,22 @@ class FollowMeViewController: UIViewController {
     }
 
     @objc private func startFollowTapped() {
-        // v1: simulated surfer. Later: real provider fed by the surfer's phone.
-        let provider = SimulatedSurferProvider(center: simulatedHome)
+        // Pick the target source: fake circling surfer in simulator mode,
+        // this phone's own GPS for real flight.
+        let provider: SurferLocationProvider
+        if simulatorSwitch.isOn {
+            provider = SimulatedSurferProvider(center: simulatedHome)
+        } else {
+            provider = DeviceLocationProvider()
+        }
         provider.delegate = self
         surferProvider = provider
 
-        followMe.start(at: simulatedHome) { [weak self] error in
-            guard let self = self else { return }
-            if let error = error {
-                self.surferProvider = nil
-                self.showAlert("Start failed: \(error.localizedDescription)")
-                return
-            }
-            provider.start()
-            self.refreshMissionState()
-        }
+        // Don't start the mission yet — wait for the first verified fix
+        // (see surferLocationProvider(_:didUpdate:)).
+        pendingMissionStart = true
+        missionStateLabel.text = "Mission: Waiting for target GPS…"
+        provider.start()
     }
 
     @objc private func stopTapped() {
@@ -139,6 +144,7 @@ class FollowMeViewController: UIViewController {
     // MARK: - Logic
 
     private func stopFollowing(completion: @escaping (Error?) -> Void) {
+        pendingMissionStart = false
         surferProvider?.stop()
         surferProvider = nil
         followMe.stop { [weak self] error in
@@ -242,6 +248,22 @@ extension FollowMeViewController: SurferLocationProviderDelegate {
         lastSurferCoordinate = coordinate
         surferCoordLabel.text = String(format: "Surfer: %.6f, %.6f",
                                        coordinate.latitude, coordinate.longitude)
+
+        if pendingMissionStart {
+            // First good fix: launch the mission exactly at the target.
+            pendingMissionStart = false
+            followMe.start(at: coordinate) { [weak self] error in
+                guard let self = self else { return }
+                if let error = error {
+                    self.stopFollowing { _ in }
+                    self.showAlert("Start failed: \(error.localizedDescription)")
+                    return
+                }
+                self.refreshMissionState()
+            }
+            return
+        }
+
         if let error = followMe.updateTarget(coordinate) {
             NSLog("updateFollowMeCoordinate error: \(error.localizedDescription)")
         }
