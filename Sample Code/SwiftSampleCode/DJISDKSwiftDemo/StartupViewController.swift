@@ -17,7 +17,6 @@ class StartupViewController: UIViewController {
     @IBOutlet weak var productModel: UILabel!
     @IBOutlet weak var productFirmwarePackageVersion: UILabel!
     @IBOutlet weak var openComponents: UIButton!
-    @IBOutlet weak var bluetoothConnectorButton: UIButton!
     @IBOutlet weak var sdkVersionLabel: UILabel!
     @IBOutlet weak var bridgeModeLabel: UILabel!
     
@@ -64,10 +63,9 @@ class StartupViewController: UIViewController {
     
     
     func resetUI() {
-        self.title = "DJI iOS SDK Sample"
+        self.title = "Surf FollowMe"
         self.sdkVersionLabel.text = "DJI SDK Version: \(DJISDKManager.sdkVersion())"
         self.openComponents.isEnabled = false; //FIXME: set it back to false
-        self.bluetoothConnectorButton.isEnabled = true;
         self.productModel.isHidden = true
         self.productFirmwarePackageVersion.isHidden = true
         self.bridgeModeLabel.isHidden = !self.appDelegate.productCommunicationManager.enableBridgeMode
