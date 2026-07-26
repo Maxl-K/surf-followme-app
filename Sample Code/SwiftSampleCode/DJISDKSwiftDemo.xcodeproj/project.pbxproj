@@ -21,6 +21,7 @@
 		F01000012026000100000002 /* SurferLocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000002 /* SurferLocationProvider.swift */; };
 		F01000012026000100000003 /* FollowMeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000003 /* FollowMeController.swift */; };
 		F01000012026000100000004 /* CameraRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000004 /* CameraRecorder.swift */; };
+		F01000012026000100000005 /* DebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01000002026000100000005 /* DebugLog.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 		F01000002026000100000002 /* SurferLocationProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SurferLocationProvider.swift; sourceTree = "<group>"; };
 		F01000002026000100000003 /* FollowMeController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FollowMeController.swift; sourceTree = "<group>"; };
 		F01000002026000100000004 /* CameraRecorder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CameraRecorder.swift; sourceTree = "<group>"; };
+		F01000002026000100000005 /* DebugLog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DebugLog.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,6 +112,7 @@
 				F01000002026000100000002 /* SurferLocationProvider.swift */,
 				F01000002026000100000003 /* FollowMeController.swift */,
 				F01000002026000100000004 /* CameraRecorder.swift */,
+				F01000002026000100000005 /* DebugLog.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -276,6 +279,7 @@
 				F01000012026000100000002 /* SurferLocationProvider.swift in Sources */,
 				F01000012026000100000003 /* FollowMeController.swift in Sources */,
 				F01000012026000100000004 /* CameraRecorder.swift in Sources */,
+				F01000012026000100000005 /* DebugLog.swift in Sources */,
 				51AAFCD221FEB35900742997 /* DJIAlert.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

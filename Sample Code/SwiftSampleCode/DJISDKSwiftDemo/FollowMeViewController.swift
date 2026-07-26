@@ -38,11 +38,15 @@ class FollowMeViewController: UIViewController {
     private let missionStateLabel = UILabel()
     private let surferCoordLabel = UILabel()
     private let recordStateLabel = UILabel()
+    private let batteryLabel = UILabel()
     private let simulatorSwitch = UISwitch()
     private let startButton = UIButton(type: .system)
     private let stopButton = UIButton(type: .system)
     private let recordButton = UIButton(type: .system)
     private let rthButton = UIButton(type: .system)
+    private let consoleView = UITextView()
+
+    private var lastProviderStatus: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -52,8 +56,15 @@ class FollowMeViewController: UIViewController {
 
         followMe.onStateChange = { [weak self] state in
             self?.missionStateLabel.text = "Mission: \(state)"
+            DebugLog.log("Mission state → \(state)")
         }
         refreshMissionState()
+        attachConsole()
+        startBatteryListener()
+    }
+
+    deinit {
+        DJISDKManager.keyManager()?.stopAllListening(ofListeners: self)
     }
 
     // MARK: - Actions
@@ -67,15 +78,18 @@ class FollowMeViewController: UIViewController {
         }
 
         if simulatorSwitch.isOn {
+            DebugLog.log("Starting simulator at \(simulatedHome.latitude), \(simulatedHome.longitude)")
             simulator.start(withLocation: simulatedHome,
                             updateFrequency: 30,
                             gpsSatellitesNumber: 12) { [weak self] error in
                 if let error = error {
+                    DebugLog.log("Simulator start failed: \(error.localizedDescription)")
                     self?.showAlert("Simulator start failed: \(error.localizedDescription)")
                     self?.simulatorSwitch.setOn(false, animated: true)
                 }
             }
         } else {
+            DebugLog.log("Stopping simulator")
             simulator.stop { [weak self] error in
                 if let error = error {
                     self?.showAlert("Simulator stop failed: \(error.localizedDescription)")
@@ -106,6 +120,7 @@ class FollowMeViewController: UIViewController {
         // (see surferLocationProvider(_:didUpdate:)).
         pendingMissionStart = true
         missionStateLabel.text = "Mission: Waiting for target GPS…"
+        DebugLog.log("Start Follow tapped — provider: \(simulatorSwitch.isOn ? "simulated" : "device GPS")")
         provider.start()
     }
 
@@ -160,6 +175,7 @@ class FollowMeViewController: UIViewController {
     }
 
     private func performRTH() {
+        DebugLog.log("RTH requested")
         stopFollowing { [weak self] _ in
             guard let fc = (DJISDKManager.product() as? DJIAircraft)?.flightController else {
                 self?.showAlert("No flight controller — is the aircraft connected?")
@@ -167,8 +183,10 @@ class FollowMeViewController: UIViewController {
             }
             fc.startGoHome { error in
                 if let error = error {
+                    DebugLog.log("RTH failed: \(error.localizedDescription)")
                     self?.showAlert("RTH failed: \(error.localizedDescription)")
                 } else {
+                    DebugLog.log("RTH started")
                     self?.missionStateLabel.text = "Mission: Returning home"
                 }
             }
@@ -194,6 +212,37 @@ class FollowMeViewController: UIViewController {
         present(alert, animated: true)
     }
 
+    // MARK: - Debug console & battery
+
+    private func attachConsole() {
+        consoleView.text = DebugLog.shared.lines.joined(separator: "\n")
+        DebugLog.shared.onLine = { [weak self] _ in
+            guard let self = self else { return }
+            self.consoleView.text = DebugLog.shared.lines.joined(separator: "\n")
+            let end = NSRange(location: (self.consoleView.text as NSString).length, length: 0)
+            self.consoleView.scrollRangeToVisible(end)
+        }
+        DebugLog.log("FollowMe screen ready")
+    }
+
+    private func startBatteryListener() {
+        guard let key = DJIBatteryKey(param: DJIBatteryParamChargeRemainingInPercent),
+              let keyManager = DJISDKManager.keyManager() else { return }
+
+        let show: (NSNumber?) -> Void = { [weak self] pct in
+            guard let pct = pct else { return }
+            self?.batteryLabel.text = "Battery: \(pct.intValue)%"
+            self?.batteryLabel.textColor = pct.intValue <= 25 ? .systemRed : .secondaryLabel
+        }
+
+        // Current value (may be nil if no aircraft connected yet)...
+        show(keyManager.getValueFor(key)?.value as? NSNumber)
+        // ...then live updates.
+        keyManager.startListeningForChanges(on: key, withListener: self) { _, newValue in
+            show(newValue?.value as? NSNumber)
+        }
+    }
+
     // MARK: - UI construction
 
     private func buildUI() {
@@ -207,6 +256,9 @@ class FollowMeViewController: UIViewController {
         recordStateLabel.text = "Recording: off"
         recordStateLabel.textColor = .secondaryLabel
 
+        batteryLabel.text = "Battery: —"
+        batteryLabel.textColor = .secondaryLabel
+
         let simulatorLabel = UILabel()
         simulatorLabel.text = "Simulator"
         simulatorSwitch.addTarget(self, action: #selector(simulatorSwitchChanged), for: .valueChanged)
@@ -219,7 +271,7 @@ class FollowMeViewController: UIViewController {
         configure(rthButton, title: "Return To Home", color: .systemRed, action: #selector(rthTapped))
 
         let stack = UIStackView(arrangedSubviews: [
-            missionStateLabel, surferCoordLabel, recordStateLabel, simulatorRow,
+            missionStateLabel, surferCoordLabel, recordStateLabel, batteryLabel, simulatorRow,
             startButton, stopButton, recordButton, rthButton
         ])
         stack.axis = .vertical
@@ -228,10 +280,23 @@ class FollowMeViewController: UIViewController {
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
 
+        consoleView.isEditable = false
+        consoleView.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        consoleView.backgroundColor = UIColor.black.withAlphaComponent(0.85)
+        consoleView.textColor = .green
+        consoleView.layer.cornerRadius = 6
+        consoleView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(consoleView)
+
         NSLayoutConstraint.activate([
-            stack.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
             stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 40),
-            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -40)
+            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -40),
+
+            consoleView.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 16),
+            consoleView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
+            consoleView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
+            consoleView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12)
         ])
     }
 
@@ -258,25 +323,34 @@ extension FollowMeViewController: SurferLocationProviderDelegate {
         if pendingMissionStart {
             // First good fix: launch the mission exactly at the target.
             pendingMissionStart = false
+            DebugLog.log(String(format: "First fix %.6f, %.6f — starting mission",
+                                coordinate.latitude, coordinate.longitude))
             followMe.start(at: coordinate) { [weak self] error in
                 guard let self = self else { return }
                 if let error = error {
+                    DebugLog.log("Mission start failed: \(error.localizedDescription)")
                     self.stopFollowing { _ in }
                     self.showAlert("Start failed: \(error.localizedDescription)")
                     return
                 }
+                DebugLog.log("Mission start accepted")
                 self.refreshMissionState()
             }
             return
         }
 
         if let error = followMe.updateTarget(coordinate) {
-            NSLog("updateFollowMeCoordinate error: \(error.localizedDescription)")
+            DebugLog.log("updateFollowMeCoordinate error: \(error.localizedDescription)")
         }
     }
 
     func surferLocationProvider(_ provider: SurferLocationProvider,
                                 statusDidChange status: String) {
+        // Log each *distinct* status once (fixes arrive at 1 Hz — don't spam).
+        if status != lastProviderStatus {
+            lastProviderStatus = status
+            DebugLog.log("Provider: \(status)")
+        }
         // Only relevant while we're waiting for the first usable fix.
         if pendingMissionStart {
             missionStateLabel.text = "Mission: Waiting — \(status)"

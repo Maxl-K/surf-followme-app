@@ -155,7 +155,7 @@ extension DeviceLocationProvider: CLLocationManagerDelegate {
         case .authorizedWhenInUse, .authorizedAlways:
             manager.startUpdatingLocation()
         case .denied, .restricted:
-            NSLog("Location permission denied — device provider cannot deliver fixes")
+            DebugLog.log("Location permission denied — device provider cannot deliver fixes")
             delegate?.surferLocationProvider(self, statusDidChange: "Location permission denied")
         default:
             break // .notDetermined: waiting for the user's answer
@@ -163,6 +163,6 @@ extension DeviceLocationProvider: CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        NSLog("Core Location error: \(error.localizedDescription)")
+        DebugLog.log("Core Location error: \(error.localizedDescription)")
     }
 }
