@@ -13,6 +13,17 @@ import CoreLocation
 protocol SurferLocationProviderDelegate: AnyObject {
     func surferLocationProvider(_ provider: SurferLocationProvider,
                                 didUpdate coordinate: CLLocationCoordinate2D)
+
+    /// Called when the provider can't deliver fixes and knows why
+    /// (permission denied, poor accuracy, ...). Optional.
+    func surferLocationProvider(_ provider: SurferLocationProvider,
+                                statusDidChange status: String)
+}
+
+extension SurferLocationProviderDelegate {
+    // Default empty implementation makes the status method optional.
+    func surferLocationProvider(_ provider: SurferLocationProvider,
+                                statusDidChange status: String) {}
 }
 
 protocol SurferLocationProvider: AnyObject {
@@ -122,10 +133,15 @@ final class DeviceLocationProvider: NSObject, SurferLocationProvider {
 extension DeviceLocationProvider: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last,
-              location.horizontalAccuracy > 0,
+        guard let location = locations.last else { return }
+        guard location.horizontalAccuracy > 0,
               location.horizontalAccuracy <= maxHorizontalAccuracy else {
-            return // reject invalid or low-quality fixes
+            // Low-quality fix: reject it, but tell the UI why we're waiting.
+            delegate?.surferLocationProvider(
+                self,
+                statusDidChange: String(format: "GPS accuracy \u{00B1}%.0fm (need \u{2264}%.0fm)",
+                                        location.horizontalAccuracy, maxHorizontalAccuracy))
+            return
         }
         lastFix = location
         delegate?.surferLocationProvider(self, didUpdate: location.coordinate)
@@ -140,6 +156,7 @@ extension DeviceLocationProvider: CLLocationManagerDelegate {
             manager.startUpdatingLocation()
         case .denied, .restricted:
             NSLog("Location permission denied — device provider cannot deliver fixes")
+            delegate?.surferLocationProvider(self, statusDidChange: "Location permission denied")
         default:
             break // .notDetermined: waiting for the user's answer
         }

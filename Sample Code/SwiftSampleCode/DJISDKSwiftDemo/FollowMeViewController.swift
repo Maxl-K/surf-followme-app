@@ -85,6 +85,12 @@ class FollowMeViewController: UIViewController {
     }
 
     @objc private func startFollowTapped() {
+        // Stop any provider left over from a previous run — its timer would
+        // otherwise keep it alive and emitting forever.
+        surferProvider?.stop()
+        surferProvider = nil
+        surferCoordLabel.text = "Surfer: —"
+
         // Pick the target source: fake circling surfer in simulator mode,
         // this phone's own GPS for real flight.
         let provider: SurferLocationProvider
@@ -266,6 +272,14 @@ extension FollowMeViewController: SurferLocationProviderDelegate {
 
         if let error = followMe.updateTarget(coordinate) {
             NSLog("updateFollowMeCoordinate error: \(error.localizedDescription)")
+        }
+    }
+
+    func surferLocationProvider(_ provider: SurferLocationProvider,
+                                statusDidChange status: String) {
+        // Only relevant while we're waiting for the first usable fix.
+        if pendingMissionStart {
+            missionStateLabel.text = "Mission: Waiting — \(status)"
         }
     }
 }
