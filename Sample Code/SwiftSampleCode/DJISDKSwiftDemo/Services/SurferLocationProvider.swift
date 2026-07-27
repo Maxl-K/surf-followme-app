@@ -3,16 +3,18 @@
 //  DJISDKSwiftDemo
 //
 //  Abstraction over "where is the surfer right now?".
-//  v1 ships with a simulated provider; later you swap in a real one
-//  fed by the surfer's waterproof phone (e.g. via network messages).
+//  Current implementation uses this device's own GPS; later you swap in a
+//  real one fed by the surfer's waterproof phone (e.g. via network messages).
 //
 
 import Foundation
 import CoreLocation
 
 protocol SurferLocationProviderDelegate: AnyObject {
+    /// A fresh, quality-gated fix. `location` carries the coordinate plus
+    /// metadata (horizontalAccuracy, timestamp) for on-screen stats.
     func surferLocationProvider(_ provider: SurferLocationProvider,
-                                didUpdate coordinate: CLLocationCoordinate2D)
+                                didUpdate location: CLLocation)
 
     /// Called when the provider can't deliver fixes and knows why
     /// (permission denied, poor accuracy, ...). Optional.
@@ -32,48 +34,6 @@ protocol SurferLocationProvider: AnyObject {
     func stop()
 }
 
-/// Fakes a surfer drifting in a slow circle (~10 m radius) around a center
-/// point, emitting one coordinate per second — roughly what a real phone
-/// on a surfer would send.
-final class SimulatedSurferProvider: SurferLocationProvider {
-
-    weak var delegate: SurferLocationProviderDelegate?
-
-    private let center: CLLocationCoordinate2D
-    private var angle: Double = 0
-    private var timer: Timer?
-
-    private let radiusMeters: Double = 10
-    private let angularSpeedPerTick: Double = 2 * .pi / 60   // one lap per minute
-
-    init(center: CLLocationCoordinate2D) {
-        self.center = center
-    }
-
-    func start() {
-        stop()
-        timer = Timer.scheduledTimer(timeInterval: 1.0,
-                                     target: self,
-                                     selector: #selector(tick),
-                                     userInfo: nil,
-                                     repeats: true)
-    }
-
-    func stop() {
-        timer?.invalidate()
-        timer = nil
-    }
-
-    @objc private func tick() {
-        angle += angularSpeedPerTick
-        // Meters -> degrees (small-distance approximation).
-        let dLat = (radiusMeters * cos(angle)) / 111_320.0
-        let dLon = (radiusMeters * sin(angle)) / (111_320.0 * cos(center.latitude * .pi / 180))
-        let coordinate = CLLocationCoordinate2D(latitude: center.latitude + dLat,
-                                                longitude: center.longitude + dLon)
-        delegate?.surferLocationProvider(self, didUpdate: coordinate)
-    }
-}
 /// Real provider: uses this device's own GPS (Core Location) as the follow
 /// target. For v1 field tests the shore phone is the "surfer"; walk around
 /// and the aircraft follows you.
@@ -95,12 +55,19 @@ final class DeviceLocationProvider: NSObject, SurferLocationProvider {
     private var lastFix: CLLocation?
 
     private let maxHorizontalAccuracy: CLLocationAccuracy = 20   // meters
-    private let maxFixAge: TimeInterval = 5                      // seconds
+    private let maxFixAge: TimeInterval = 3                      // seconds
 
     override init() {
         super.init()
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyBest
+        // Most aggressive update mode: extra sensor fusion intended for
+        // continuous navigation. Highest battery cost — fine for a flight
+        // session measured in minutes.
+        manager.desiredAccuracy = kCLLocationAccuracyBestForNavigation
+        // No minimum-movement threshold: report every computed fix, even
+        // when stationary. (This is also the CLLocationManager default;
+        // set explicitly to document the intent.)
+        manager.distanceFilter = kCLDistanceFilterNone
         manager.activityType = .otherNavigation
     }
 
@@ -126,7 +93,7 @@ final class DeviceLocationProvider: NSObject, SurferLocationProvider {
         guard let fix = lastFix, -fix.timestamp.timeIntervalSinceNow < maxFixAge else {
             return // stale or no fix: stay silent, let the mission time out safely
         }
-        delegate?.surferLocationProvider(self, didUpdate: fix.coordinate)
+        delegate?.surferLocationProvider(self, didUpdate: fix)
     }
 }
 
@@ -144,7 +111,7 @@ extension DeviceLocationProvider: CLLocationManagerDelegate {
             return
         }
         lastFix = location
-        delegate?.surferLocationProvider(self, didUpdate: location.coordinate)
+        delegate?.surferLocationProvider(self, didUpdate: location)
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

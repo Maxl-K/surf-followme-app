@@ -3,7 +3,6 @@
 //  DJISDKSwiftDemo
 //
 //  Control screen for autonomously following the surfer:
-//  - Simulator toggle (safe indoor testing)
 //  - Start Follow / Stop
 //  - Record start/stop (SD card)
 //  - Return To Home
@@ -27,19 +26,15 @@ class FollowMeViewController: UIViewController {
     /// good GPS fix delivered by the provider (never at a guessed location).
     private var pendingMissionStart = false
 
-    /// Center for the simulated surfer & simulator home. Matches the DJI
-    /// sample simulator location (Shenzhen). Only used in simulator mode.
-    private let simulatedHome = CLLocationCoordinate2DMake(22.5300, 114.0000)
-
     private var lastSurferCoordinate: CLLocationCoordinate2D?
 
     // MARK: - UI
 
     private let missionStateLabel = UILabel()
     private let surferCoordLabel = UILabel()
+    private let gpsStatsLabel = UILabel()
     private let recordStateLabel = UILabel()
     private let batteryLabel = UILabel()
-    private let simulatorSwitch = UISwitch()
     private let startButton = UIButton(type: .system)
     private let stopButton = UIButton(type: .system)
     private let recordButton = UIButton(type: .system)
@@ -69,35 +64,6 @@ class FollowMeViewController: UIViewController {
 
     // MARK: - Actions
 
-    @objc private func simulatorSwitchChanged() {
-        guard let simulator = (DJISDKManager.product() as? DJIAircraft)?
-            .flightController?.simulator else {
-            showAlert("No flight controller / simulator available.")
-            simulatorSwitch.setOn(false, animated: true)
-            return
-        }
-
-        if simulatorSwitch.isOn {
-            DebugLog.log("Starting simulator at \(simulatedHome.latitude), \(simulatedHome.longitude)")
-            simulator.start(withLocation: simulatedHome,
-                            updateFrequency: 30,
-                            gpsSatellitesNumber: 12) { [weak self] error in
-                if let error = error {
-                    DebugLog.log("Simulator start failed: \(error.localizedDescription)")
-                    self?.showAlert("Simulator start failed: \(error.localizedDescription)")
-                    self?.simulatorSwitch.setOn(false, animated: true)
-                }
-            }
-        } else {
-            DebugLog.log("Stopping simulator")
-            simulator.stop { [weak self] error in
-                if let error = error {
-                    self?.showAlert("Simulator stop failed: \(error.localizedDescription)")
-                }
-            }
-        }
-    }
-
     @objc private func startFollowTapped() {
         // Preflight: DJI rejects Follow Me unless the aircraft is already
         // airborne above ~10 m. Fail fast with a clear message instead of
@@ -113,15 +79,9 @@ class FollowMeViewController: UIViewController {
         surferProvider?.stop()
         surferProvider = nil
         surferCoordLabel.text = "Surfer: —"
+        gpsStatsLabel.text = "GPS: —"
 
-        // Pick the target source: fake circling surfer in simulator mode,
-        // this phone's own GPS for real flight.
-        let provider: SurferLocationProvider
-        if simulatorSwitch.isOn {
-            provider = SimulatedSurferProvider(center: simulatedHome)
-        } else {
-            provider = DeviceLocationProvider()
-        }
+        let provider = DeviceLocationProvider()
         provider.delegate = self
         surferProvider = provider
 
@@ -129,7 +89,7 @@ class FollowMeViewController: UIViewController {
         // (see surferLocationProvider(_:didUpdate:)).
         pendingMissionStart = true
         missionStateLabel.text = "Mission: Waiting for target GPS…"
-        DebugLog.log("Start Follow tapped — provider: \(simulatorSwitch.isOn ? "simulated" : "device GPS")")
+        DebugLog.log("Start Follow tapped — provider: device GPS")
         provider.start()
     }
 
@@ -262,17 +222,15 @@ class FollowMeViewController: UIViewController {
         surferCoordLabel.font = .monospacedDigitSystemFont(ofSize: 15, weight: .regular)
         surferCoordLabel.textColor = .secondaryLabel
 
+        gpsStatsLabel.text = "GPS: —"
+        gpsStatsLabel.font = .monospacedDigitSystemFont(ofSize: 15, weight: .regular)
+        gpsStatsLabel.textColor = .secondaryLabel
+
         recordStateLabel.text = "Recording: off"
         recordStateLabel.textColor = .secondaryLabel
 
         batteryLabel.text = "Battery: —"
         batteryLabel.textColor = .secondaryLabel
-
-        let simulatorLabel = UILabel()
-        simulatorLabel.text = "Simulator"
-        simulatorSwitch.addTarget(self, action: #selector(simulatorSwitchChanged), for: .valueChanged)
-        let simulatorRow = UIStackView(arrangedSubviews: [simulatorLabel, simulatorSwitch])
-        simulatorRow.spacing = 12
 
         configure(startButton, title: "Start Follow", color: .systemGreen, action: #selector(startFollowTapped))
         configure(stopButton, title: "Stop", color: .systemOrange, action: #selector(stopTapped))
@@ -280,7 +238,7 @@ class FollowMeViewController: UIViewController {
         configure(rthButton, title: "Return To Home", color: .systemRed, action: #selector(rthTapped))
 
         let stack = UIStackView(arrangedSubviews: [
-            missionStateLabel, surferCoordLabel, recordStateLabel, batteryLabel, simulatorRow,
+            missionStateLabel, surferCoordLabel, gpsStatsLabel, recordStateLabel, batteryLabel,
             startButton, stopButton, recordButton, rthButton
         ])
         stack.axis = .vertical
@@ -324,10 +282,18 @@ class FollowMeViewController: UIViewController {
 extension FollowMeViewController: SurferLocationProviderDelegate {
 
     func surferLocationProvider(_ provider: SurferLocationProvider,
-                                didUpdate coordinate: CLLocationCoordinate2D) {
+                                didUpdate location: CLLocation) {
+        let coordinate = location.coordinate
         lastSurferCoordinate = coordinate
         surferCoordLabel.text = String(format: "Surfer: %.6f, %.6f",
                                        coordinate.latitude, coordinate.longitude)
+
+        // Live GPS quality: accuracy radius and how old this fix is.
+        // (The provider's 1 Hz heartbeat re-emits the last fix while you
+        // stand still, so age > 1 s means Core Location has gone quiet.)
+        let age = -location.timestamp.timeIntervalSinceNow
+        gpsStatsLabel.text = String(format: "GPS: ±%.1fm · age %.1fs",
+                                    location.horizontalAccuracy, age)
 
         if pendingMissionStart {
             // First good fix: launch the mission exactly at the target.
